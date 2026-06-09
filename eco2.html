@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BioGasify — Eco-Intelligence Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg-deep: #050d0b;
+    --bg-slate: #0a1612;
+    --bg-card: #0e1f1a;
+    --bg-card2: #112219;
+    --emerald: #10b981;
+    --emerald-bright: #34d399;
+    --emerald-glow: #6ee7b7;
+    --emerald-dim: #065f46;
+    --acid: #00ff88;
+    --acid-dim: rgba(0,255,136,0.1);
+    --text-primary: #f0fdf8;
+    --text-secondary: #6ee7b7;
+    --text-muted: #4d7c6d;
+    --border: rgba(16,185,129,0.18);
+    --glass: rgba(14,31,26,0.72);
+  }
+  * { box-sizing: border-box; }
+  body {
+    background-color: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+  /* Grid bg */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(16,185,129,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(16,185,129,0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  /* Glassmorphism */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+  }
+  .glass-bright {
+    background: rgba(16,185,129,0.07);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(16,185,129,0.28);
+  }
+  .glow-text { color: var(--emerald-bright); text-shadow: 0 0 20px rgba(52,211,153,0.5); }
+  .glow-box { box-shadow: 0 0 24px rgba(16,185,129,0.22), inset 0 1px 0 rgba(255,255,255,0.05); }
+  .glow-box-strong { box-shadow: 0 0 40px rgba(16,185,129,0.4), 0 0 80px rgba(16,185,129,0.12); }
+
+  /* Ticker */
+  #ticker-bar {
+    background: linear-gradient(90deg, #051a12 0%, #0a2e1e 40%, #051a12 100%);
+    border-bottom: 1px solid rgba(16,185,129,0.3);
+    position: sticky; top: 0; z-index: 999;
+  }
+  .ticker-item { animation: ticker-pulse 3s ease-in-out infinite; }
+  @keyframes ticker-pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.75; }
+  }
+
+  /* Nav */
+  nav { background: rgba(5,13,11,0.92); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+  .nav-btn {
+    color: #6ee7b7; font-size:0.8rem; font-weight:600; letter-spacing:0.06em;
+    padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+    border: 1px solid transparent; text-transform: uppercase;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    color: #fff; background: rgba(16,185,129,0.15);
+    border-color: rgba(16,185,129,0.35);
+    box-shadow: 0 0 12px rgba(16,185,129,0.2);
+  }
+
+  /* Sections */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Metric cards */
+  .metric-card {
+    border-radius: 14px; padding: 22px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .metric-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+    opacity: 0.6;
+  }
+  .metric-card:hover { border-color: rgba(16,185,129,0.45); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(16,185,129,0.12); }
+
+  /* Inputs */
+  .inp {
+    background: rgba(10,22,18,0.9); border: 1px solid rgba(16,185,129,0.25);
+    color: #e2f5ef; padding: 10px 14px; border-radius: 8px; width: 100%;
+    font-family: 'Inter', sans-serif; font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .inp:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+  select.inp option { background: #0a1612; }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #fff; font-weight: 700; padding: 11px 24px; border-radius: 9px;
+    cursor: pointer; border: none; transition: all 0.2s;
+    font-family: 'Inter', sans-serif; font-size: 0.9rem; letter-spacing: 0.03em;
+    box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(16,185,129,0.45); background: linear-gradient(135deg, #10b981, #34d399); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-secondary {
+    background: transparent; border: 1px solid rgba(16,185,129,0.4);
+    color: #6ee7b7; font-weight: 600; padding: 9px 20px; border-radius: 9px;
+    cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif; font-size: 0.85rem;
+  }
+  .btn-secondary:hover { background: rgba(16,185,129,0.1); border-color: #10b981; color: #fff; }
+  .btn-acid {
+    background: linear-gradient(135deg, #064e3b, #047857);
+    border: 1px solid #10b981; color: #34d399; font-weight: 700; padding: 10px 20px;
+    border-radius: 9px; cursor: pointer; transition: all 0.22s;
+    font-family: 'Inter', sans-serif; font-size: 0.85rem;
+    box-shadow: 0 0 14px rgba(0,255,136,0.15);
+  }
+  .btn-acid:hover { background: linear-gradient(135deg, #065f46, #059669); color: #fff; box-shadow: 0 0 22px rgba(0,255,136,0.3); transform: scale(1.02); }
+
+  /* Gobo the Microbe */
+  #gobo-wrapper { position: relative; display: flex; align-items: center; justify-content: center; height: 130px; }
+  .gobo-body {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #34d399, #059669 55%, #064e3b);
+    position: relative; transition: all 0.5s; cursor: pointer;
+    box-shadow: 0 0 20px rgba(52,211,153,0.5);
+    animation: gobo-float 3s ease-in-out infinite;
+  }
+  @keyframes gobo-float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .gobo-body.sad {
+    background: radial-gradient(circle at 38% 35%, #6b7280, #374151 55%, #1f2937);
+    box-shadow: 0 0 8px rgba(107,114,128,0.3);
+    animation: gobo-droop 4s ease-in-out infinite;
+  }
+  @keyframes gobo-droop {
+    0%,100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(4px) scaleY(0.92); }
+  }
+  .gobo-body.happy { animation: gobo-bounce 0.5s ease-in-out 3; }
+  @keyframes gobo-bounce {
+    0%,100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.15) translateY(-12px); }
+  }
+  .gobo-eye { width:10px; height:10px; background:#0a1612; border-radius:50%; position:absolute; }
+  .gobo-eye.left { top:30px; left:20px; }
+  .gobo-eye.right { top:30px; right:20px; }
+  .gobo-smile { width:28px; height:14px; border-bottom: 3px solid #0a1612; border-radius:0 0 50px 50px; position:absolute; bottom:20px; left:26px; }
+  .gobo-frown { width:28px; height:14px; border-top: 3px solid #374151; border-radius:50px 50px 0 0; position:absolute; bottom:24px; left:26px; }
+  .gas-flame {
+    position: absolute; bottom: -8px;
+    width: 12px; height: 22px;
+    background: linear-gradient(to top, #0ea5e9, #06b6d4, #34d399, transparent);
+    border-radius: 50% 50% 30% 30%;
+    opacity: 0; animation: flame-rise 1.5s ease-out forwards;
+  }
+  @keyframes flame-rise { 0% { opacity: 1; transform: translateY(0) scaleX(1); } 100% { opacity: 0; transform: translateY(-30px) scaleX(0.4); } }
+  .particle { position:absolute; border-radius:50%; animation: particle-float 1.2s ease-out forwards; }
+  @keyframes particle-float { 0%{opacity:1;transform:scale(1) translate(0,0)} 100%{opacity:0;transform:scale(0) translate(var(--px),var(--py))} }
+
+  /* Streak grid */
+  .streak-day {
+    width: 38px; height: 38px; border-radius: 8px;
+    border: 1px solid rgba(16,185,129,0.2); display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 600; color: #4d7c6d; transition: all 0.3s; cursor: default;
+  }
+  .streak-day.done { background: rgba(16,185,129,0.2); border-color: #10b981; color: #34d399; box-shadow: 0 0 10px rgba(16,185,129,0.25); }
+  .streak-day.today { border-color: #34d399; animation: streak-pulse 2s infinite; }
+  @keyframes streak-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,0.5); } 50% { box-shadow: 0 0 0 6px rgba(52,211,153,0); } }
+
+  /* Badge */
+  .badge-card {
+    border-radius: 12px; padding: 16px 12px; text-align: center;
+    background: var(--bg-card); border: 1px solid rgba(16,185,129,0.1);
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .badge-card.unlocked { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.06); }
+  .badge-card.unlocked:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(16,185,129,0.18); }
+  .badge-icon { font-size: 2rem; margin-bottom: 6px; filter: grayscale(1) opacity(0.35); transition: all 0.3s; }
+  .badge-card.unlocked .badge-icon { filter: none; }
+  .badge-name { font-size: 0.72rem; font-weight: 700; color: #4d7c6d; letter-spacing: 0.05em; text-transform: uppercase; }
+  .badge-card.unlocked .badge-name { color: #6ee7b7; }
+
+  /* Leaderboard */
+  .lb-row {
+    display: grid; grid-template-columns: 40px 1fr 90px 80px 80px;
+    align-items: center; padding: 10px 16px; border-radius: 10px;
+    transition: all 0.2s; gap: 8px; margin-bottom: 4px;
+  }
+  .lb-row:hover { background: rgba(16,185,129,0.05); }
+  .lb-row.me { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); }
+  .lb-rank { font-family: 'JetBrains Mono', monospace; font-weight: 700; text-align: center; }
+
+  /* AR / Camera */
+  #ar-video { width: 100%; height: 280px; object-fit: cover; border-radius: 12px; display: block; }
+  #ar-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; border-radius: 12px; }
+  #ar-box {
+    position: absolute; border: 2px solid #00ff88;
+    box-shadow: 0 0 20px rgba(0,255,136,0.5), inset 0 0 30px rgba(0,255,136,0.05);
+    border-radius: 4px;
+    animation: ar-scan 3s ease-in-out infinite;
+  }
+  @keyframes ar-scan { 0%,100%{border-color:#00ff88;box-shadow:0 0 16px rgba(0,255,136,0.4),inset 0 0 20px rgba(0,255,136,0.05)} 50%{border-color:#34d399;box-shadow:0 0 28px rgba(0,255,136,0.7),inset 0 0 40px rgba(0,255,136,0.1)} }
+  .ar-corner {
+    position: absolute; width: 16px; height: 16px; border-color: #00ff88; border-style: solid;
+    box-shadow: 0 0 8px rgba(0,255,136,0.8);
+  }
+  .ar-corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
+  .ar-corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; }
+  .ar-corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; }
+  .ar-corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
+
+  /* Marketplace */
+  .market-card {
+    border-radius: 12px; padding: 16px; background: var(--bg-card);
+    border: 1px solid var(--border); transition: all 0.2s;
+  }
+  .market-card:hover { border-color: rgba(16,185,129,0.4); transform: translateY(-2px); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: #050d0b; }
+  ::-webkit-scrollbar-thumb { background: #065f46; border-radius: 10px; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+    background: linear-gradient(135deg, #064e3b, #059669);
+    border: 1px solid #10b981; border-radius: 12px;
+    padding: 14px 22px; color: #fff; font-weight: 600; font-size: 0.88rem;
+    box-shadow: 0 8px 32px rgba(16,185,129,0.4);
+    transform: translateX(120%); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 300px;
+  }
+  #toast.show { transform: translateX(0); }
+
+  /* Coupon */
+  .coupon {
+    background: linear-gradient(135deg, #064e3b 0%, #0a2e1e 100%);
+    border: 1.5px dashed #10b981; border-radius: 12px; padding: 18px 22px;
+    position: relative; overflow: hidden;
+  }
+  .coupon::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background: linear-gradient(#10b981, #34d399); }
+  .coupon-code { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 700; color: #34d399; letter-spacing: 0.12em; }
+
+  /* Range slider */
+  input[type=range] { -webkit-appearance: none; width: 100%; height: 6px; background: rgba(16,185,129,0.2); border-radius: 3px; outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; background: #10b981; border-radius: 50%; cursor: pointer; box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+
+  /* Animations */
+  .fade-in { animation: fadeIn 0.5s ease-out; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Number font */
+  .num { font-family: 'JetBrains Mono', monospace; }
+
+  /* Divider */
+  .eco-divider { border: none; height: 1px; background: linear-gradient(90deg, transparent, rgba(16,185,129,0.3), transparent); margin: 0; }
+
+  /* Section header */
+  .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; color: #fff; }
+  .section-subtitle { font-size: 0.85rem; color: #4d7c6d; margin-top: 4px; }
+
+  /* Progress bar */
+  .prog-bar { height: 6px; background: rgba(16,185,129,0.12); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #059669, #34d399); transition: width 1s ease; }
+
+  /* Tier badges */
+  .tier-gold { background: linear-gradient(135deg, #78350f, #d97706); border: 1px solid #f59e0b; color: #fef3c7; }
+  .tier-silver { background: linear-gradient(135deg, #374151, #9ca3af); border: 1px solid #d1d5db; color: #f9fafb; }
+  .tier-bronze { background: linear-gradient(135deg, #451a03, #92400e); border: 1px solid #b45309; color: #fef3c7; }
+
+  /* Onboarding splash */
+  #splash-screen {
+    position: fixed; inset:0; z-index: 9000;
+    background: var(--bg-deep);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  #splash-screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.04); }
+  .splash-logo { font-size: 4rem; font-family: 'Space Grotesk', sans-serif; font-weight: 800; letter-spacing: -0.03em; }
+
+  /* Onboarding card */
+  #onboarding-section { min-height: 80vh; display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ SPLASH ═══════════════════════ -->
+<div id="splash-screen">
+  <div style="position:relative">
+    <div class="splash-logo glow-text">🌿 BioGasify</div>
+    <div style="text-align:center;color:#4d7c6d;margin-top:8px;font-size:0.9rem;letter-spacing:0.15em;text-transform:uppercase">Eco-Intelligence Platform</div>
+    <div style="margin-top:32px;display:flex;justify-content:center">
+      <div style="width:44px;height:44px;border:3px solid rgba(16,185,129,0.2);border-top-color:#10b981;border-radius:50%" class="spin"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TICKER BAR ═══════════════════════ -->
+<div id="ticker-bar" class="relative z-10 px-4 py-2">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <div style="width:8px;height:8px;background:#10b981;border-radius:50%;box-shadow:0 0 8px #10b981" class="ticker-item"></div>
+      <span style="font-size:0.72rem;color:#4d7c6d;font-weight:700;letter-spacing:0.1em;text-transform:uppercase">GLOBAL ECO IMPACT · LIVE</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-5">
+      <div class="ticker-item flex items-center gap-2">
+        <i class="fas fa-trash-alt" style="color:#10b981;font-size:0.75rem"></i>
+        <span style="font-size:0.78rem;color:#9ca3af">Waste Diverted:</span>
+        <span id="ticker-waste" class="num" style="font-size:0.82rem;color:#34d399;font-weight:700">0 kg</span>
+      </div>
+      <div class="ticker-item flex items-center gap-2">
+        <i class="fas fa-cloud" style="color:#10b981;font-size:0.75rem"></i>
+        <span style="font-size:0.78rem;color:#9ca3af">CO₂ Prevented:</span>
+        <span id="ticker-co2" class="num" style="font-size:0.82rem;color:#34d399;font-weight:700">0 kg</span>
+      </div>
+      <div class="ticker-item flex items-center gap-2">
+        <i class="fas fa-rupee-sign" style="color:#10b981;font-size:0.75rem"></i>
+        <span style="font-size:0.78rem;color:#9ca3af">Money Saved:</span>
+        <span id="ticker-money" class="num" style="font-size:0.82rem;color:#34d399;font-weight:700">₹0</span>
+      </div>
+      <div class="ticker-item flex items-center gap-2">
+        <i class="fas fa-users" style="color:#10b981;font-size:0.75rem"></i>
+        <span style="font-size:0.78rem;color:#9ca3af">Eco-Warriors:</span>
+        <span id="ticker-users" class="num" style="font-size:0.82rem;color:#34d399;font-weight:700">0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ NAV ═══════════════════════ -->
+<nav class="sticky top-[40px] z-50 px-4 py-3">
+  <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-3">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:800;color:#34d399;letter-spacing:-0.02em">
+        🌿 BioGasify
+      </div>
+      <div id="user-pill" style="display:none;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);border-radius:20px;padding:3px 12px;font-size:0.75rem;color:#6ee7b7;font-weight:600"></div>
+    </div>
+    <div id="main-nav" class="flex flex-wrap gap-1" style="display:none!important">
+      <button class="nav-btn active" onclick="showSection('dashboard')"><i class="fas fa-tachometer-alt mr-1"></i>Dashboard</button>
+      <button class="nav-btn" onclick="showSection('achievements')"><i class="fas fa-trophy mr-1"></i>Achievements</button>
+      <button class="nav-btn" onclick="showSection('leaderboard')"><i class="fas fa-list-ol mr-1"></i>Leaderboard</button>
+      <button class="nav-btn" onclick="showSection('ar')"><i class="fas fa-camera mr-1"></i>AR Fit</button>
+      <button class="nav-btn" onclick="showSection('marketplace')"><i class="fas fa-exchange-alt mr-1"></i>Marketplace</button>
+      <button class="nav-btn" onclick="showSection('certificate')"><i class="fas fa-certificate mr-1"></i>Certificate</button>
+    </div>
+    <div id="onboard-nav-btn">
+      <button class="btn-primary" style="font-size:0.78rem;padding:7px 16px" onclick="showSection('onboarding')"><i class="fas fa-seedling mr-1"></i>Get Started</button>
+    </div>
+  </div>
+</nav>
+
+<div class="max-w-7xl mx-auto px-4 pb-16 relative z-10">
+
+  <!-- ═══════════════════════════════════════════
+       SECTION: ONBOARDING & CALCULATOR
+  ═══════════════════════════════════════════ -->
+  <section id="section-onboarding" class="section active" style="padding-top:32px">
+    <div id="onboarding-section">
+      <div class="w-full max-w-2xl">
+        <!-- Hero -->
+        <div class="text-center mb-10">
+          <div style="display:inline-block;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:8px;padding:5px 14px;font-size:0.72rem;font-weight:700;color:#34d399;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:14px">
+            ECO-INNOVATION HACKATHON 2026
+          </div>
+          <h1 style="font-family:'Space Grotesk',sans-serif;font-size:2.6rem;font-weight:800;color:#fff;line-height:1.15;letter-spacing:-0.03em">
+            Turn your kitchen waste into <span class="glow-text">free energy</span>
+          </h1>
+          <p style="color:#4d7c6d;margin-top:10px;font-size:0.95rem;max-width:480px;margin-left:auto;margin-right:auto">
+            Calculate your biogas potential, track your eco-impact, and compete on India's first household methane leaderboard.
+          </p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="glass glow-box rounded-2xl p-8 fade-in">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:6px">Your Biogas Profile</div>
+          <p style="font-size:0.8rem;color:#4d7c6d;margin-bottom:24px">Fill in your details for a precise impact forecast personalised to your household.</p>
+          
+          <div class="grid grid-cols-1 gap-4">
+            <div>
+              <label style="font-size:0.78rem;font-weight:600;color:#6ee7b7;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em">Full Name *</label>
+              <input id="ob-name" class="inp" type="text" placeholder="e.g. Priya Sharma" />
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label style="font-size:0.78rem;font-weight:600;color:#6ee7b7;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em">Family Size *</label>
+                <input id="ob-size" class="inp" type="number" min="1" max="20" placeholder="e.g. 4" />
+              </div>
+              <div>
+                <label style="font-size:0.78rem;font-weight:600;color:#6ee7b7;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em">State / Region *</label>
+                <select id="ob-state" class="inp">
+                  <option value="">Select State</option>
+                  <option>Maharashtra</option><option>Delhi</option><option>Karnataka</option>
+                  <option>Tamil Nadu</option><option>Gujarat</option><option>Rajasthan</option>
+                  <option>Uttar Pradesh</option><option>Telangana</option><option>West Bengal</option>
+                  <option>Kerala</option><option>Andhra Pradesh</option><option>Madhya Pradesh</option>
+                  <option>Punjab</option><option>Haryana</option><option>Bihar</option><option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:0.78rem;font-weight:600;color:#6ee7b7;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em">Primary Cooking Habit *</label>
+              <select id="ob-habit" class="inp">
+                <option value="">Select Cooking Style</option>
+                <option value="vegetarian">Vegetarian (High-fibre, balanced)</option>
+                <option value="nonveg">Heavy Non-Vegetarian (Meat-rich scraps)</option>
+                <option value="highfiber">High-Fibre Raw Food (Maximum yield)</option>
+                <option value="mixed">Mixed / Omnivore</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.78rem;font-weight:600;color:#6ee7b7;display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em">Monthly LPG Spend (₹)</label>
+              <input id="ob-lpg" class="inp" type="number" min="0" placeholder="e.g. 1900" />
+            </div>
+          </div>
+
+          <button class="btn-primary w-full mt-6" style="font-size:1rem;padding:14px" onclick="submitOnboarding()">
+            <i class="fas fa-rocket mr-2"></i>Calculate My Biogas Impact →
+          </button>
+        </div>
+
+        <!-- Results (hidden initially) -->
+        <div id="calc-results" style="display:none" class="mt-6 space-y-4 fade-in">
+          <div class="glass-bright rounded-2xl p-6">
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:#34d399;margin-bottom:16px"><i class="fas fa-calculator mr-2"></i>Your Daily Biogas Forecast</div>
+            <div class="grid grid-cols-2 gap-4" id="calc-grid"></div>
+          </div>
+
+          <div class="glass rounded-2xl p-6">
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:14px"><i class="fas fa-store mr-2 text-emerald-400"></i>Recommended Biogas System (MNRE Subsidy Applied)</div>
+            <div id="system-rec"></div>
+          </div>
+
+          <div class="glass rounded-2xl p-6">
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:6px"><i class="fas fa-building mr-2 text-emerald-400"></i>Building-Scale Simulator</div>
+            <p style="font-size:0.8rem;color:#4d7c6d;margin-bottom:14px">Drag to scale impact across your apartment complex</p>
+            <div class="flex items-center gap-4 mb-2">
+              <span style="font-size:0.82rem;color:#6ee7b7;white-space:nowrap">1x</span>
+              <input type="range" id="scale-slider" min="1" max="100" value="50" oninput="updateScaleCalc(this.value)">
+              <span style="font-size:0.82rem;color:#6ee7b7;white-space:nowrap">100x</span>
+            </div>
+            <div style="text-align:center;font-size:0.85rem;color:#4d7c6d;margin-bottom:12px">Scale: <span id="scale-label" style="color:#34d399;font-weight:700">50 households</span></div>
+            <div class="grid grid-cols-3 gap-3" id="scale-grid"></div>
+          </div>
+
+          <button class="btn-primary w-full" style="font-size:0.95rem;padding:13px" onclick="activateSession()">
+            <i class="fas fa-play-circle mr-2"></i>Activate My Eco-Tracker →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION: DASHBOARD
+  ═══════════════════════════════════════════ -->
+  <section id="section-dashboard" class="section" style="padding-top:28px">
+    <div class="grid grid-cols-1 gap-6">
+
+      <!-- Top metrics row -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="metric-card glow-box">
+          <div style="font-size:0.72rem;color:#4d7c6d;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px"><i class="fas fa-fire-alt mr-1" style="color:#10b981"></i>Biogas Converted</div>
+          <div id="stat-biogas" class="num" style="font-size:1.7rem;font-weight:800;color:#34d399">0 L</div>
+          <div style="font-size:0.73rem;color:#4d7c6d;margin-top:3px">lifetime total</div>
+        </div>
+        <div class="metric-card glow-box">
+          <div style="font-size:0.72rem;color:#4d7c6d;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px"><i class="fas fa-rupee-sign mr-1" style="color:#10b981"></i>Money Saved</div>
+          <div id="stat-money" class="num" style="font-size:1.7rem;font-weight:800;color:#34d399">₹0</div>
+          <div style="font-size:0.73rem;color:#4d7c6d;margin-top:3px">LPG equivalent</div>
+        </div>
+        <div class="metric-card glow-box">
+          <div style="font-size:0.72rem;color:#4d7c6d;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px"><i class="fas fa-leaf mr-1" style="color:#10b981"></i>CO₂ Prevented</div>
+          <div id="stat-co2" class="num" style="font-size:1.7rem;font-weight:800;color:#34d399">0 kg</div>
+          <div style="font-size:0.73rem;color:#4d7c6d;margin-top:3px">equivalent saved</div>
+        </div>
+        <div class="metric-card glow-box">
+          <div style="font-size:0.72rem;color:#4d7c6d;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px"><i class="fas fa-calendar-check mr-1" style="color:#10b981"></i>Active Streak</div>
+          <div id="stat-streak" class="num" style="font-size:1.7rem;font-weight:800;color:#34d399">0 days</div>
+          <div style="font-size:0.73rem;color:#4d7c6d;margin-top:3px">consecutive days</div>
+        </div>
+      </div>
+
+      <!-- Chart + Gobo row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <!-- Historical Chart -->
+        <div class="glass rounded-2xl p-5 md:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <div class="section-title" style="font-size:1.1rem">Waste-to-Energy Timeline</div>
+              <div class="section-subtitle">Your conversion history from Day 1</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="log-waste" class="inp" type="number" min="0.1" step="0.1" placeholder="kg waste" style="width:110px;font-size:0.82rem;padding:7px 10px"/>
+              <button class="btn-acid" style="padding:7px 14px;font-size:0.8rem;white-space:nowrap" onclick="addWasteLog()"><i class="fas fa-plus mr-1"></i>Log</button>
+            </div>
+          </div>
+          <div style="height:220px;position:relative">
+            <canvas id="timeline-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gobo -->
+        <div class="glass rounded-2xl p-5 flex flex-col items-center">
+          <div class="section-title" style="font-size:1rem;margin-bottom:2px;text-align:center">Gobo the Microbe</div>
+          <div class="section-subtitle" style="font-size:0.75rem;text-align:center;margin-bottom:8px">Your anaerobic buddy</div>
+          
+          <div id="gobo-wrapper">
+            <div id="gobo" class="gobo-body">
+              <div class="gobo-eye left"></div>
+              <div class="gobo-eye right"></div>
+              <div id="gobo-mouth" class="gobo-smile"></div>
+            </div>
+          </div>
+          
+          <div id="gobo-status" style="font-size:0.78rem;color:#4d7c6d;text-align:center;margin:8px 0;min-height:36px"></div>
+          
+          <button class="btn-acid w-full" style="font-size:0.82rem;margin-top:4px" onclick="feedGobo()">
+            <i class="fas fa-utensils mr-2"></i>Feed Scraps to Gobo
+          </button>
+          
+          <div style="margin-top:12px;width:100%">
+            <div class="flex justify-between" style="font-size:0.7rem;color:#4d7c6d;margin-bottom:4px">
+              <span>Gobo's Hunger</span>
+              <span id="gobo-hunger-val">50%</span>
+            </div>
+            <div class="prog-bar"><div id="gobo-hunger-bar" class="prog-fill" style="width:50%"></div></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Daily progress -->
+      <div class="glass rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="section-title" style="font-size:1.05rem">Today's Progress</div>
+            <div class="section-subtitle">Daily waste diversion target</div>
+          </div>
+          <div id="today-pct" class="num" style="font-size:1.4rem;font-weight:800;color:#34d399">0%</div>
+        </div>
+        <div class="prog-bar" style="height:10px"><div id="today-prog" class="prog-fill" style="width:0%"></div></div>
+        <div class="flex justify-between mt-2">
+          <span style="font-size:0.75rem;color:#4d7c6d">Today: <span id="today-kg" class="num" style="color:#6ee7b7">0 kg</span></span>
+          <span style="font-size:0.75rem;color:#4d7c6d">Target: <span id="today-target" class="num" style="color:#6ee7b7">0 kg</span></span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION: ACHIEVEMENTS
+  ═══════════════════════════════════════════ -->
+  <section id="section-achievements" class="section" style="padding-top:28px">
+    <div class="grid grid-cols-1 gap-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="section-title">Streaks & Achievements</div>
+          <div class="section-subtitle">Complete daily logs to unlock rewards</div>
+        </div>
+      </div>
+
+      <!-- 7-day streak -->
+      <div class="glass rounded-2xl p-6">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:#fff;margin-bottom:4px"><i class="fas fa-fire mr-2 text-orange-400"></i>7-Day Streak Challenge</div>
+        <p style="font-size:0.8rem;color:#4d7c6d;margin-bottom:18px">Log waste every day for 7 days to unlock a discount coupon.</p>
+        <div class="flex gap-2 flex-wrap" id="streak-grid"></div>
+        <div id="streak-reward" style="display:none;margin-top:18px">
+          <div class="coupon">
+            <div style="font-size:0.72rem;font-weight:700;color:#6ee7b7;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px">🎉 7-Day Streak Reward Unlocked!</div>
+            <div class="coupon-code" id="streak-code">BIOGAS7-XXXX</div>
+            <div style="font-size:0.75rem;color:#4d7c6d;margin-top:4px">15% off on any MNRE-approved household biogas unit</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="glass rounded-2xl p-6">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:#fff;margin-bottom:4px"><i class="fas fa-medal mr-2" style="color:#f59e0b"></i>Achievement Badges</div>
+        <p style="font-size:0.8rem;color:#4d7c6d;margin-bottom:18px">Earn badges as you grow your eco-impact.</p>
+        <div class="grid grid-cols-3 md:grid-cols-5 gap-3" id="badges-grid"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION: LEADERBOARD
+  ═══════════════════════════════════════════ -->
+  <section id="section-leaderboard" class="section" style="padding-top:28px">
+    <div class="glass rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <div class="section-title">Eco-Warrior Leaderboard</div>
+          <div class="section-subtitle">India's top household biogas contributors</div>
+        </div>
+        <div style="font-size:0.75rem;color:#4d7c6d;text-align:right">Auto-updates live<br><span style="color:#34d399;font-weight:700">↑ Your rank rises as you log more</span></div>
+      </div>
+
+      <!-- Top 3 tier coupons -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 my-5" id="tier-coupons"></div>
+
+      <hr class="eco-divider mb-4"/>
+
+      <!-- Header -->
+      <div style="display:grid;grid-template-columns:40px 1fr 90px 80px 80px;padding:6px 16px;gap:8px;margin-bottom:2px">
+        <div style="font-size:0.68rem;color:#4d7c6d;font-weight:700;text-transform:uppercase;letter-spacing:0.1em">Rank</div>
+        <div style="font-size:0.68rem;color:#4d7c6d;font-weight:700;text-transform:uppercase;letter-spacing:0.1em">Name</div>
+        <div style="font-size:0.68rem;color:#4d7c6d;font-weight:700;text-transform:uppercase;letter-spacing:0.1em">Biogas (L)</div>
+        <div style="font-size:0.68rem;color:#4d7c6d;font-weight:700;text-transform:uppercase;letter-spacing:0.1em">CO₂ (kg)</div>
+        <div style="font-size:0.68rem;color:#4d7c6d;font-weight:700;text-transform:uppercase;letter-spacing:0.1em">Saved (₹)</div>
+      </div>
+      <div id="leaderboard-list"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION: AR FIT
+  ═══════════════════════════════════════════ -->
+  <section id="section-ar" class="section" style="padding-top:28px">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="glass rounded-2xl p-5">
+        <div class="section-title mb-1">AR Balcony Fit Check</div>
+        <div class="section-subtitle mb-5">See if a mini biogas digester fits your space</div>
+
+        <div style="position:relative;border-radius:12px;overflow:hidden;background:#0a1612;min-height:280px" id="ar-container">
+          <video id="ar-video" autoplay playsinline muted style="display:none"></video>
+          <canvas id="ar-canvas" style="display:none;width:100%;height:280px;object-fit:cover;border-radius:12px"></canvas>
+          <div id="ar-fallback" style="width:100%;height:280px;background:linear-gradient(135deg,#051a12,#0a2e1e);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px">
+            <i class="fas fa-camera" style="font-size:2.5rem;color:#10b981;margin-bottom:12px"></i>
+            <div style="color:#6ee7b7;font-weight:600;margin-bottom:6px">Camera not active</div>
+            <div style="font-size:0.78rem;color:#4d7c6d;text-align:center;max-width:200px">Enable camera to see the AR balcony overlay</div>
+          </div>
+          <!-- AR overlay drawn on canvas or over video -->
+          <div id="ar-overlay-div" style="display:none;position:absolute;inset:0;pointer-events:none;border-radius:12px">
+            <div id="ar-box" style="position:absolute;top:20%;left:15%;width:45%;height:55%">
+              <div class="ar-corner tl"></div><div class="ar-corner tr"></div>
+              <div class="ar-corner bl"></div><div class="ar-corner br"></div>
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#00ff88;font-weight:700;background:rgba(0,0,0,0.6);padding:4px 8px;border-radius:4px">BIOGAS UNIT<br>0.9m × 0.7m × 1.1m</div>
+              </div>
+            </div>
+            <!-- scan line -->
+            <div id="scan-line" style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00ff88,transparent);top:0;animation:scanMove 2.5s ease-in-out infinite"></div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mt-4">
+          <button class="btn-primary flex-1" onclick="startAR()"><i class="fas fa-play mr-1"></i>Start AR Camera</button>
+          <button class="btn-secondary" onclick="stopAR()"><i class="fas fa-stop mr-1"></i>Stop</button>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-5">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:#fff;margin-bottom:14px"><i class="fas fa-ruler-combined mr-2 text-emerald-400"></i>Sizing Guide</div>
+        <div class="space-y-3" id="sizing-guide">
+          <div class="metric-card" style="padding:14px">
+            <div style="font-size:0.82rem;font-weight:700;color:#34d399;margin-bottom:4px">🟢 FloGas Mini-200 (Best for 2-4 people)</div>
+            <div style="font-size:0.8rem;color:#6ee7b7">Footprint: 0.9m × 0.7m · Height: 1.1m</div>
+            <div style="font-size:0.75rem;color:#4d7c6d;margin-top:2px">Fits on standard 4×6 ft balcony. Net cost after subsidy: ₹15,000–₹18,000</div>
+          </div>
+          <div class="metric-card" style="padding:14px">
+            <div style="font-size:0.82rem;font-weight:700;color:#34d399;margin-bottom:4px">🟡 BioGreen-500 (Best for 4-7 people)</div>
+            <div style="font-size:0.8rem;color:#6ee7b7">Footprint: 1.2m × 1m · Height: 1.4m</div>
+            <div style="font-size:0.75rem;color:#4d7c6d;margin-top:2px">Needs a 5×6 ft utility corner. Net cost: ₹22,000–₹26,000</div>
+          </div>
+          <div class="metric-card" style="padding:14px">
+            <div style="font-size:0.82rem;font-weight:700;color:#34d399;margin-bottom:4px">🔴 SocietyGas-2000 (Community unit)</div>
+            <div style="font-size:0.8rem;color:#6ee7b7">Footprint: 2.5m × 2m · Height: 2m</div>
+            <div style="font-size:0.75rem;color:#4d7c6d;margin-top:2px">Requires ground-level utility area. Net cost: ₹28,000–₹35,000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION: MARKETPLACE
+  ═══════════════════════════════════════════ -->
+  <section id="section-marketplace" class="section" style="padding-top:28px">
+    <div class="section-title mb-1">Waste Marketplace</div>
+    <div class="section-subtitle mb-6">Hyper-local waste exchange — Tinder for Trash™</div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+      <div class="glass-bright rounded-xl p-4 text-center">
+        <div style="font-size:1.6rem;font-weight:800;color:#34d399" class="num" id="mkt-available">0 kg</div>
+        <div style="font-size:0.72rem;color:#4d7c6d;margin-top:2px">AVAILABLE NEARBY</div>
+      </div>
+      <div class="glass-bright rounded-xl p-4 text-center">
+        <div style="font-size:1.6rem;font-weight:800;color:#34d399" class="num" id="mkt-needed">0 kg</div>
+        <div style="font-size:0.72rem;color:#4d7c6d;margin-top:2px">COMMUNITY NEED</div>
+      </div>
+      <div class="glass-bright rounded-xl p-4 text-center">
+        <div style="font-size:1.6rem;font-weight:800;color:#34d399" class="num" id="mkt-trades">0</div>
+        <div style="font-size:0.72rem;color:#4d7c6d;margin-top:2px">ACTIVE TRADES TODAY</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="marketplace-grid"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION: CERTIFICATE
+  ═══════════════════════════════════════════ -->
+  <section id="section-certificate" class="section" style="padding-top:28px">
+    <div class="max-w-lg mx-auto">
+      <div class="section-title mb-1 text-center">Eco-Hero Certificate</div>
+      <div class="section-subtitle mb-6 text-center">Officially document your green impact</div>
+
+      <!-- Preview -->
+      <div id="cert-preview" class="rounded-2xl p-8 mb-6" style="background:linear-gradient(135deg,#051a12 0%,#0a2e1e 50%,#051a12 100%);border:2px solid rgba(16,185,129,0.4);box-shadow:0 0 50px rgba(16,185,129,0.15)">
+        <div style="text-align:center;border-bottom:1px solid rgba(16,185,129,0.2);padding-bottom:16px;margin-bottom:16px">
+          <div style="font-size:2rem;margin-bottom:4px">🌿</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:0.7rem;letter-spacing:0.25em;text-transform:uppercase;color:#4d7c6d">Certificate of Eco-Achievement</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:800;color:#34d399;margin-top:8px;text-shadow:0 0 20px rgba(52,211,153,0.3)" id="cert-name">Your Name</div>
+          <div style="font-size:0.82rem;color:#6ee7b7;margin-top:4px">is recognized as a verified</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;margin-top:4px">BioGasify Eco-Hero</div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center mb-4">
+          <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:10px">
+            <div id="cert-biogas" class="num" style="font-size:1.1rem;font-weight:800;color:#34d399">0 L</div>
+            <div style="font-size:0.65rem;color:#4d7c6d;margin-top:2px;text-transform:uppercase;letter-spacing:0.06em">Biogas Made</div>
+          </div>
+          <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:10px">
+            <div id="cert-co2" class="num" style="font-size:1.1rem;font-weight:800;color:#34d399">0 kg</div>
+            <div style="font-size:0.65rem;color:#4d7c6d;margin-top:2px;text-transform:uppercase;letter-spacing:0.06em">CO₂ Saved</div>
+          </div>
+          <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:10px">
+            <div id="cert-streak" class="num" style="font-size:1.1rem;font-weight:800;color:#34d399">0</div>
+            <div style="font-size:0.65rem;color:#4d7c6d;margin-top:2px;text-transform:uppercase;letter-spacing:0.06em">Day Streak</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:0.7rem;color:#4d7c6d;border-top:1px solid rgba(16,185,129,0.2);padding-top:12px">
+          Issued by BioGasify Platform · <span id="cert-date" style="color:#34d399">June 2026</span>
+        </div>
+      </div>
+
+      <button class="btn-primary w-full" style="font-size:1rem;padding:14px" onclick="downloadCertificate()">
+        <i class="fas fa-download mr-2"></i>Download Certificate as PDF
+      </button>
+    </div>
+  </section>
+
+</div><!-- end max-w container -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- scan line CSS -->
+<style>
+@keyframes scanMove { 0%{top:10%} 50%{top:85%} 100%{top:10%} }
+</style>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT — ALL LOGIC
+═══════════════════════════════════════════ -->
+<script>
+// ─── CONSTANTS ───────────────────────────────────────────────────────────────
+const LPG_CYLINDER_KG = 14.2;
+const LPG_PRICE = 950; // ₹ per cylinder
+const BIOGAS_PER_KG_WASTE = 0.04; // m³ per kg wet waste (40L/kg)
+const CO2_PER_M3_BIOGAS = 1.9;  // kg CO2 equivalent prevented per m3
+const WASTE_PER_PERSON_DAY = 0.4; // kg
+
+const COOKING_FACTORS = {
+  vegetarian: 1.0,
+  nonveg: 0.75,
+  highfiber: 1.25,
+  mixed: 0.9
+};
+
+const BADGES_DEF = [
+  { id:'first_log', icon:'🌱', name:'First Step', desc:'Log your first waste entry', condition: u => u.totalWaste >= 0.1 },
+  { id:'trash_titan', icon:'♻️', name:'Trash Titan', desc:'Divert 50 kg total', condition: u => u.totalWaste >= 50 },
+  { id:'methane_medic', icon:'🌫️', name:'Methane Medic', desc:'Prevent 100 kg CO₂', condition: u => u.totalCO2 >= 100 },
+  { id:'week_warrior', icon:'🔥', name:'Week Warrior', desc:'Complete 7-day streak', condition: u => u.maxStreak >= 7 },
+  { id:'money_saver', icon:'💰', name:'Penny to Paisa', desc:'Save ₹1000 in LPG', condition: u => u.totalMoney >= 1000 },
+  { id:'gas_giant', icon:'⚡', name:'Gas Giant', desc:'Produce 500L of biogas', condition: u => u.totalBiogas >= 500 },
+  { id:'century_club', icon:'🏆', name:'Century Club', desc:'Log 100 days', condition: u => (u.logs||[]).length >= 100 },
+  { id:'community_hero', icon:'🤝', name:'Community Hero', desc:'Complete 3 marketplace trades', condition: u => (u.trades||0) >= 3 },
+  { id:'eco_legend', icon:'🌍', name:'Eco Legend', desc:'Prevent 500 kg CO₂', condition: u => u.totalCO2 >= 500 },
+  { id:'biogas_ninja', icon:'🥷', name:'Biogas Ninja', desc:'Divert 200 kg total', condition: u => u.totalWaste >= 200 },
+];
+
+const MOCK_USERS = [
+  { name:'Arjun Mehta', city:'Mumbai', totalBiogas:2840, totalCO2:215, totalMoney:3200, totalWaste:142 },
+  { name:'Deepa Krishnan', city:'Bengaluru', totalBiogas:2610, totalCO2:198, totalMoney:2950, totalWaste:131 },
+  { name:'Vikram Nair', city:'Kochi', totalBiogas:2380, totalCO2:180, totalMoney:2700, totalWaste:119 },
+  { name:'Sunita Rao', city:'Hyderabad', totalBiogas:2100, totalCO2:159, totalMoney:2380, totalWaste:105 },
+  { name:'Ravi Tiwari', city:'Lucknow', totalBiogas:1850, totalCO2:140, totalMoney:2100, totalWaste:92 },
+  { name:'Ananya Patel', city:'Ahmedabad', totalBiogas:1620, totalCO2:123, totalMoney:1830, totalWaste:81 },
+  { name:'Kiran Sharma', city:'Delhi', totalBiogas:1440, totalCO2:109, totalMoney:1620, totalWaste:72 },
+  { name:'Meena Iyer', city:'Chennai', totalBiogas:1280, totalCO2:97, totalMoney:1450, totalWaste:64 },
+];
+
+const MARKET_LISTINGS = [
+  { type:'offer', flat:'Flat 302', kg:3.0, item:'Vegetable peels & fruit rinds', time:'2h ago', color:'#10b981' },
+  { type:'need', flat:'Society Plant B', kg:5.0, item:'Organic feedstock (any wet waste)', time:'4h ago', color:'#f59e0b' },
+  { type:'offer', flat:'Flat 104', kg:1.5, item:'Coffee grounds + tea leaves', time:'30m ago', color:'#10b981' },
+  { type:'need', flat:'Flat 501', kg:2.0, item:'Cooked food scraps', time:'1h ago', color:'#f59e0b' },
+  { type:'offer', flat:'Block C Garden', kg:4.2, item:'Grass clippings + dried leaves', time:'5h ago', color:'#10b981' },
+  { type:'need', flat:'RWA Compost Unit', kg:8.0, item:'High-moisture kitchen waste', time:'Yesterday', color:'#f59e0b' },
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let appState = {
+  user: null,
+  globalStats: { waste:0, co2:0, money:0, users:0 },
+  leaderboard: [...MOCK_USERS],
+  marketTrades: 0,
+  arStream: null,
+};
+
+function loadState() {
+  const saved = localStorage.getItem('biogasify_state');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed.user) appState.user = parsed.user;
+      if (parsed.globalStats) appState.globalStats = parsed.globalStats;
+      if (parsed.leaderboard) appState.leaderboard = parsed.leaderboard;
+      if (parsed.marketTrades) appState.marketTrades = parsed.marketTrades;
+    } catch(e) {}
+  }
+}
+
+function saveState() {
+  localStorage.setItem('biogasify_state', JSON.stringify({
+    user: appState.user,
+    globalStats: appState.globalStats,
+    leaderboard: appState.leaderboard,
+    marketTrades: appState.marketTrades,
+  }));
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  initGlobalStats();
+  
+  // Short splash
+  setTimeout(() => {
+    document.getElementById('splash-screen').classList.add('hidden');
+    if (appState.user) {
+      activateUI();
+      showSection('dashboard');
+    } else {
+      showSection('onboarding');
+    }
+  }, 1800);
+});
+
+function initGlobalStats() {
+  // Seed global stats from mock users if empty
+  if (appState.globalStats.users === 0) {
+    MOCK_USERS.forEach(u => {
+      appState.globalStats.waste += u.totalWaste;
+      appState.globalStats.co2 += u.totalCO2;
+      appState.globalStats.money += u.totalMoney;
+      appState.globalStats.users++;
+    });
+    saveState();
+  }
+  updateTicker();
+}
+
+function updateTicker() {
+  const s = appState.globalStats;
+  animNum('ticker-waste', s.waste, ' kg');
+  animNum('ticker-co2', s.co2, ' kg');
+  animNum('ticker-money', s.money, '₹', true);
+  document.getElementById('ticker-users').textContent = s.users;
+}
+
+function animNum(id, target, suffix, rupee=false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const current = parseFloat(el.textContent.replace(/[₹,kg\s]/g,'')) || 0;
+  const diff = target - current;
+  if (diff === 0) { el.textContent = rupee ? '₹'+Math.round(target).toLocaleString('en-IN') : Math.round(target)+suffix; return; }
+  const steps = 30;
+  let i = 0;
+  const t = setInterval(() => {
+    i++;
+    const v = current + (diff * i/steps);
+    el.textContent = rupee ? '₹'+Math.round(v).toLocaleString('en-IN') : (Math.round(v*10)/10)+suffix;
+    if (i >= steps) clearInterval(t);
+  }, 25);
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('section-'+name);
+  if (el) { el.classList.add('active'); el.classList.add('fade-in'); setTimeout(()=>el.classList.remove('fade-in'), 600); }
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(name)) b.classList.add('active');
+  });
+  // Load section-specific content
+  if (name === 'dashboard' && appState.user) refreshDashboard();
+  if (name === 'achievements' && appState.user) refreshAchievements();
+  if (name === 'leaderboard' && appState.user) refreshLeaderboard();
+  if (name === 'marketplace') refreshMarketplace();
+  if (name === 'certificate' && appState.user) refreshCertificate();
+}
+
+// ─── ONBOARDING ──────────────────────────────────────────────────────────────
+let calcData = null;
+
+function submitOnboarding() {
+  const name = document.getElementById('ob-name').value.trim();
+  const size = parseInt(document.getElementById('ob-size').value);
+  const state = document.getElementById('ob-state').value;
+  const habit = document.getElementById('ob-habit').value;
+  const lpg = parseFloat(document.getElementById('ob-lpg').value) || 1900;
+
+  if (!name || !size || !state || !habit) { showToast('⚠️ Please fill all required fields.'); return; }
+
+  const factor = COOKING_FACTORS[habit] || 1.0;
+  const dailyWasteKg = size * WASTE_PER_PERSON_DAY;
+  const dailyBiogasM3 = dailyWasteKg * BIOGAS_PER_KG_WASTE * factor;
+  const dailyBiogasL = dailyBiogasM3 * 1000;
+  const dailyCO2Saved = dailyBiogasM3 * CO2_PER_M3_BIOGAS;
+  const lpgM3EquivPerCylinder = 1.35; // roughly 1 14.2kg LPG = 1.35m3 gas
+  const dailyLpgEq = dailyBiogasM3 / lpgM3EquivPerCylinder;
+  const cylinderPct = (dailyBiogasM3 / lpgM3EquivPerCylinder) * 100;
+  const dailySaved = dailyLpgEq * LPG_PRICE;
+
+  calcData = { name, size, state, habit, lpg, dailyWasteKg, dailyBiogasM3, dailyBiogasL, dailyCO2Saved, cylinderPct, dailySaved, factor };
+
+  // Recommend system
+  let recSystem, recCost, recSubsidy;
+  if (size <= 3) { recSystem = 'FloGas Mini-200'; recCost = 45000; recSubsidy = 27000; }
+  else if (size <= 6) { recSystem = 'BioGreen-500'; recCost = 65000; recSubsidy = 40000; }
+  else { recSystem = 'SocietyGas-2000'; recCost = 95000; recSubsidy = 60000; }
+  const netCost = recCost - recSubsidy;
+  const paybackDays = Math.ceil(netCost / dailySaved);
+
+  // Render calc grid
+  const grid = document.getElementById('calc-grid');
+  const cards = [
+    { label:'Daily Wet Waste', value: dailyWasteKg.toFixed(2)+' kg', sub:'family of '+size },
+    { label:'Daily Biogas Output', value: dailyBiogasL.toFixed(0)+' L', sub: dailyBiogasM3.toFixed(3)+' m³' },
+    { label:'LPG Cylinder Replaced', value: cylinderPct.toFixed(1)+'%', sub:'of 14.2kg cylinder/day' },
+    { label:'Daily Savings', value: '₹'+dailySaved.toFixed(2), sub: 'LPG equivalent value' },
+    { label:'CO₂ Prevented', value: dailyCO2Saved.toFixed(3)+' kg/day', sub: 'methane not released' },
+    { label:'Annual Savings', value: '₹'+Math.round(dailySaved*365).toLocaleString('en-IN'), sub: 'projected per year' },
+  ];
+  grid.innerHTML = cards.map(c => `
+    <div class="metric-card" style="padding:14px">
+      <div style="font-size:0.7rem;color:#4d7c6d;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">${c.label}</div>
+      <div class="num" style="font-size:1.15rem;font-weight:800;color:#34d399">${c.value}</div>
+      <div style="font-size:0.72rem;color:#4d7c6d;margin-top:2px">${c.sub}</div>
+    </div>`).join('');
+
+  // Render recommendation
+  document.getElementById('system-rec').innerHTML = `
+    <div class="glass-bright rounded-xl p-4 flex flex-col gap-2">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:0.95rem;font-weight:700;color:#34d399">${recSystem}</div>
+          <div style="font-size:0.78rem;color:#6ee7b7;margin-top:2px">GOBAR-Dhan / MNRE Scheme</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:0.72rem;color:#4d7c6d;text-decoration:line-through">₹${recCost.toLocaleString('en-IN')} MRP</div>
+          <div class="num" style="font-size:1.1rem;font-weight:800;color:#34d399">₹${netCost.toLocaleString('en-IN')}</div>
+          <div style="font-size:0.7rem;color:#4d7c6d">Net after ₹${recSubsidy.toLocaleString('en-IN')} subsidy</div>
+        </div>
+      </div>
+      <div class="prog-bar mt-1"><div class="prog-fill" style="width:${Math.min((recSubsidy/recCost)*100,100)}%"></div></div>
+      <div style="font-size:0.75rem;color:#4d7c6d">Subsidy coverage: ${Math.round((recSubsidy/recCost)*100)}% · Estimated payback: <span style="color:#34d399;font-weight:700">${paybackDays} days</span></div>
+    </div>`;
+
+  // Scale calc initial
+  updateScaleCalc(50);
+
+  document.getElementById('calc-results').style.display = 'block';
+  document.getElementById('calc-results').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function updateScaleCalc(val) {
+  const scale = parseInt(val);
+  document.getElementById('scale-label').textContent = scale+' households';
+  if (!calcData) return;
+  const sg = document.getElementById('scale-grid');
+  const items = [
+    { label:'Daily Biogas', value: (calcData.dailyBiogasL * scale).toFixed(0)+' L' },
+    { label:'Daily CO₂ Saved', value: (calcData.dailyCO2Saved * scale).toFixed(1)+' kg' },
+    { label:'Annual Savings', value: '₹'+Math.round(calcData.dailySaved*365*scale).toLocaleString('en-IN') },
+  ];
+  sg.innerHTML = items.map(i=>`<div class="metric-card" style="padding:12px;text-align:center"><div class="num" style="font-size:1rem;font-weight:800;color:#34d399">${i.value}</div><div style="font-size:0.7rem;color:#4d7c6d;margin-top:2px">${i.label}</div></div>`).join('');
+}
+
+function activateSession() {
+  if (!calcData) return;
+  const factor = calcData.factor;
+  const joinDate = new Date().toISOString();
+
+  // Generate a historical simulation: last 30 days of data
+  const logs = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const waste = calcData.dailyWasteKg * (0.7 + Math.random() * 0.6);
+    const biogas = waste * BIOGAS_PER_KG_WASTE * factor * 1000;
+    const co2 = biogas/1000 * CO2_PER_M3_BIOGAS;
+    const money = (biogas/1000 / 1.35) * LPG_PRICE;
+    logs.push({ date: d.toISOString().split('T')[0], waste: +waste.toFixed(2), biogas: +biogas.toFixed(1), co2: +co2.toFixed(3), money: +money.toFixed(2) });
+  }
+
+  const totalWaste = logs.reduce((a,l)=>a+l.waste,0);
+  const totalBiogas = logs.reduce((a,l)=>a+l.biogas,0);
+  const totalCO2 = logs.reduce((a,l)=>a+l.co2,0);
+  const totalMoney = logs.reduce((a,l)=>a+l.money,0);
+
+  appState.user = {
+    name: calcData.name,
+    familySize: calcData.size,
+    state: calcData.state,
+    habit: calcData.habit,
+    factor: factor,
+    dailyTarget: calcData.dailyWasteKg,
+    joinDate,
+    logs,
+    totalWaste: +totalWaste.toFixed(2),
+    totalBiogas: +totalBiogas.toFixed(1),
+    totalCO2: +totalCO2.toFixed(3),
+    totalMoney: +totalMoney.toFixed(2),
+    streak: 7,
+    maxStreak: 7,
+    goboHunger: 70,
+    goboLastFed: new Date(Date.now() - 2*3600000).toISOString(),
+    trades: 0,
+    unlockedBadges: [],
+  };
+
+  // Push user to global stats
+  appState.globalStats.waste += totalWaste;
+  appState.globalStats.co2 += totalCO2;
+  appState.globalStats.money += totalMoney;
+  appState.globalStats.users += 1;
+
+  // Add user to leaderboard
+  appState.leaderboard.push({ name: appState.user.name, city: appState.user.state, totalBiogas: +totalBiogas.toFixed(1), totalCO2: +totalCO2.toFixed(3), totalMoney: +totalMoney.toFixed(2), totalWaste: +totalWaste.toFixed(2), isMe: true });
+
+  saveState();
+  activateUI();
+  showSection('dashboard');
+  showToast('🌿 Welcome, '+calcData.name+'! Your eco-journey starts now.');
+}
+
+function activateUI() {
+  const u = appState.user;
+  if (!u) return;
+  document.getElementById('user-pill').textContent = '👤 '+u.name;
+  document.getElementById('user-pill').style.display = 'block';
+  const nav = document.getElementById('main-nav');
+  nav.style.display = 'flex';
+  nav.style.removeProperty('display'); // allow flex
+  nav.classList.remove('hidden');
+  // hide "get started" btn, show nav
+  document.getElementById('onboard-nav-btn').style.display = 'none';
+  document.getElementById('main-nav').style.cssText = 'display:flex!important';
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+let chartInstance = null;
+
+function refreshDashboard() {
+  const u = appState.user;
+  if (!u) return;
+
+  document.getElementById('stat-biogas').textContent = u.totalBiogas.toFixed(0)+' L';
+  document.getElementById('stat-money').textContent = '₹'+Math.round(u.totalMoney).toLocaleString('en-IN');
+  document.getElementById('stat-co2').textContent = u.totalCO2.toFixed(1)+' kg';
+  document.getElementById('stat-streak').textContent = u.streak+' days';
+
+  // Today progress
+  const todayLog = u.logs.find(l => l.date === new Date().toISOString().split('T')[0]);
+  const todayKg = todayLog ? todayLog.waste : 0;
+  const pct = Math.min(100, (todayKg / u.dailyTarget)*100);
+  document.getElementById('today-kg').textContent = todayKg.toFixed(2)+' kg';
+  document.getElementById('today-target').textContent = u.dailyTarget.toFixed(2)+' kg';
+  document.getElementById('today-prog').style.width = pct+'%';
+  document.getElementById('today-pct').textContent = Math.round(pct)+'%';
+
+  buildChart();
+  refreshGobo();
+}
+
+function buildChart() {
+  const u = appState.user;
+  const ctx = document.getElementById('timeline-chart').getContext('2d');
+  const labels = u.logs.map(l => { const d=new Date(l.date); return (d.getMonth()+1)+'/'+d.getDate(); });
+  const data = u.logs.map(l => l.biogas);
+
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Daily Biogas (L)',
+        data,
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16,185,129,0.08)',
+        borderWidth: 2,
+        tension: 0.45,
+        pointRadius: 3,
+        pointBackgroundColor: '#10b981',
+        pointBorderColor: '#050d0b',
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { intersect: false, mode: 'index' },
+      scales: {
+        x: { grid: { color:'rgba(16,185,129,0.07)' }, ticks: { color:'#4d7c6d', font:{size:10,family:'JetBrains Mono'}, maxTicksLimit:10 } },
+        y: { grid: { color:'rgba(16,185,129,0.07)' }, ticks: { color:'#4d7c6d', font:{size:10,family:'JetBrains Mono'} }, beginAtZero: true }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor:'rgba(10,22,18,0.92)', borderColor:'rgba(16,185,129,0.4)', borderWidth:1,
+          titleColor:'#34d399', bodyColor:'#6ee7b7',
+          callbacks: { label: ctx => ` ${ctx.parsed.y.toFixed(1)} L biogas` }
+        }
+      }
+    }
+  });
+}
+
+function addWasteLog() {
+  const u = appState.user;
+  if (!u) return;
+  const val = parseFloat(document.getElementById('log-waste').value);
+  if (!val || val <= 0) { showToast('⚠️ Enter a valid waste amount (kg)'); return; }
+
+  const today = new Date().toISOString().split('T')[0];
+  const biogas = val * BIOGAS_PER_KG_WASTE * u.factor * 1000;
+  const co2 = biogas/1000 * CO2_PER_M3_BIOGAS;
+  const money = (biogas/1000 / 1.35) * LPG_PRICE;
+
+  // Update or append today's log
+  const idx = u.logs.findIndex(l => l.date === today);
+  if (idx >= 0) {
+    u.logs[idx].waste += val;
+    u.logs[idx].biogas += biogas;
+    u.logs[idx].co2 += co2;
+    u.logs[idx].money += money;
+  } else {
+    u.logs.push({ date:today, waste:+val.toFixed(2), biogas:+biogas.toFixed(1), co2:+co2.toFixed(3), money:+money.toFixed(2) });
+    // update streak
+    u.streak = calculateStreak(u.logs);
+    u.maxStreak = Math.max(u.maxStreak||0, u.streak);
+  }
+
+  u.totalWaste += val;
+  u.totalBiogas += biogas;
+  u.totalCO2 += co2;
+  u.totalMoney += money;
+
+  // Update global
+  appState.globalStats.waste += val;
+  appState.globalStats.co2 += co2;
+  appState.globalStats.money += money;
+
+  // Update leaderboard entry
+  const lbIdx = appState.leaderboard.findIndex(l => l.isMe);
+  if (lbIdx >= 0) {
+    appState.leaderboard[lbIdx].totalBiogas += biogas;
+    appState.leaderboard[lbIdx].totalCO2 += co2;
+    appState.leaderboard[lbIdx].totalMoney += money;
+    appState.leaderboard[lbIdx].totalWaste += val;
+  }
+
+  u.goboHunger = Math.min(100, (u.goboHunger||50) + 20);
+  u.goboLastFed = new Date().toISOString();
+
+  document.getElementById('log-waste').value = '';
+  saveState();
+  updateTicker();
+  refreshDashboard();
+  checkBadges();
+  showToast(`✅ Logged ${val}kg → ${biogas.toFixed(0)}L biogas generated!`);
+}
+
+function calculateStreak(logs) {
+  if (!logs.length) return 0;
+  const sorted = [...logs].sort((a,b) => new Date(b.date) - new Date(a.date));
+  let streak = 0;
+  let expected = new Date();
+  for (const log of sorted) {
+    const d = new Date(log.date);
+    const diff = Math.round((expected - d)/(1000*60*60*24));
+    if (diff === 0 || diff === 1) { streak++; expected = d; }
+    else break;
+  }
+  return streak;
+}
+
+// ─── GOBO ────────────────────────────────────────────────────────────────────
+function refreshGobo() {
+  const u = appState.user;
+  if (!u) return;
+  const hunger = u.goboHunger || 50;
+  document.getElementById('gobo-hunger-bar').style.width = hunger+'%';
+  document.getElementById('gobo-hunger-val').textContent = hunger+'%';
+
+  const lastFed = new Date(u.goboLastFed || Date.now());
+  const hoursSince = (Date.now() - lastFed) / 3600000;
+  const gobo = document.getElementById('gobo');
+  const mouth = document.getElementById('gobo-mouth');
+  const statusEl = document.getElementById('gobo-status');
+
+  gobo.classList.remove('sad','happy');
+  mouth.className = '';
+
+  if (hoursSince > 12) {
+    gobo.classList.add('sad');
+    mouth.className = 'gobo-frown';
+    statusEl.textContent = "Gobo is hungry 😢 — it's been "+Math.round(hoursSince)+" hours since last feeding!";
+    statusEl.style.color = '#f87171';
+  } else if (hoursSince < 1) {
+    mouth.className = 'gobo-smile';
+    statusEl.textContent = '🎉 Gobo is thriving! Biogas generation is at full power!';
+    statusEl.style.color = '#34d399';
+  } else {
+    mouth.className = 'gobo-smile';
+    statusEl.textContent = '😊 Gobo is happy. Keep the scraps coming!';
+    statusEl.style.color = '#6ee7b7';
+  }
+}
+
+function feedGobo() {
+  const u = appState.user;
+  if (!u) return;
+
+  const gobo = document.getElementById('gobo');
+  const wrapper = document.getElementById('gobo-wrapper');
+
+  gobo.classList.remove('sad');
+  gobo.classList.add('happy');
+
+  // Spawn flame particles
+  for (let i = 0; i < 5; i++) {
+    const flame = document.createElement('div');
+    flame.className = 'gas-flame';
+    flame.style.left = (25 + i*10)+'px';
+    flame.style.animationDelay = (i*0.15)+'s';
+    wrapper.appendChild(flame);
+    setTimeout(() => flame.remove(), 1600);
+  }
+
+  // Spawn particles
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `width:6px;height:6px;background:#10b981;left:${35+Math.random()*30}px;top:${30+Math.random()*20}px;--px:${(Math.random()-0.5)*60}px;--py:${-(20+Math.random()*40)}px`;
+    wrapper.appendChild(p);
+    setTimeout(() => p.remove(), 1300);
+  }
+
+  u.goboHunger = Math.min(100, (u.goboHunger||50) + 25);
+  u.goboLastFed = new Date().toISOString();
+  document.getElementById('gobo-hunger-bar').style.width = u.goboHunger+'%';
+  document.getElementById('gobo-hunger-val').textContent = u.goboHunger+'%';
+
+  const mouth = document.getElementById('gobo-mouth');
+  mouth.className = 'gobo-smile';
+  document.getElementById('gobo-status').textContent = '🎉 Gobo loves it! Gas bubbles detected!';
+  document.getElementById('gobo-status').style.color = '#34d399';
+
+  setTimeout(() => { gobo.classList.remove('happy'); }, 1600);
+  saveState();
+  showToast('🦠 Gobo fed! Anaerobic digestion active.');
+}
+
+// ─── ACHIEVEMENTS ─────────────────────────────────────────────────────────────
+function refreshAchievements() {
+  const u = appState.user;
+  if (!u) return;
+
+  // Streak grid
+  const sg = document.getElementById('streak-grid');
+  sg.innerHTML = '';
+  const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const dateStr = d.toISOString().split('T')[0];
+    const done = u.logs.some(l => l.date === dateStr);
+    const isToday = i === 0;
+    const div = document.createElement('div');
+    div.className = 'streak-day' + (done?' done':'') + (isToday?' today':'');
+    div.innerHTML = `<div style="text-align:center"><div style="font-size:0.62rem;margin-bottom:2px">${dayNames[d.getDay()===0?6:d.getDay()-1]}</div>${done?'<i class="fas fa-check" style="font-size:0.75rem"></i>':'<i class="fas fa-circle" style="font-size:0.5rem;opacity:0.4"></i>'}</div>`;
+    sg.appendChild(div);
+  }
+
+  // Streak reward
+  const streakDone = u.streak >= 7 || u.maxStreak >= 7;
+  const rewardEl = document.getElementById('streak-reward');
+  if (streakDone) {
+    rewardEl.style.display = 'block';
+    const code = 'BIOGAS7-'+u.name.toUpperCase().replace(/\s/g,'').slice(0,4)+Math.floor(Math.random()*1000);
+    document.getElementById('streak-code').textContent = code;
+  } else {
+    rewardEl.style.display = 'none';
+  }
+
+  // Badges
+  checkBadges();
+  renderBadges();
+}
+
+function checkBadges() {
+  const u = appState.user;
+  if (!u) return;
+  const unlocked = u.unlockedBadges || [];
+  BADGES_DEF.forEach(b => {
+    if (!unlocked.includes(b.id) && b.condition(u)) {
+      unlocked.push(b.id);
+      showToast('🏅 Badge Unlocked: '+b.name+'!');
+    }
+  });
+  u.unlockedBadges = unlocked;
+  saveState();
+}
+
+function renderBadges() {
+  const u = appState.user;
+  const grid = document.getElementById('badges-grid');
+  if (!grid || !u) return;
+  grid.innerHTML = BADGES_DEF.map(b => {
+    const unlocked = (u.unlockedBadges||[]).includes(b.id);
+    return `<div class="badge-card ${unlocked?'unlocked':''}" title="${b.desc}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+      <div style="font-size:0.65rem;color:#4d7c6d;margin-top:3px">${unlocked?'<span style="color:#10b981">✓ Unlocked</span>':b.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── LEADERBOARD ─────────────────────────────────────────────────────────────
+function refreshLeaderboard() {
+  const sorted = [...appState.leaderboard].sort((a,b) => b.totalBiogas - a.totalBiogas);
+
+  // Tier coupons
+  const tierEl = document.getElementById('tier-coupons');
+  const tiers = [
+    { label:'🥇 Gold Tier', cls:'tier-gold', code:'BIOGAS-GOLD-IND', disc:'25% off industrial biogas plant installation' },
+    { label:'🥈 Silver Tier', cls:'tier-silver', code:'BIOGAS-SILVER-IND', disc:'15% off community biogas unit' },
+    { label:'🥉 Bronze Tier', cls:'tier-bronze', code:'BIOGAS-BRONZE-IND', disc:'10% off residential unit' },
+  ];
+  tierEl.innerHTML = tiers.map((t,i) => {
+    const user = sorted[i];
+    return `<div class="coupon ${t.cls}" style="border-radius:12px;padding:14px">
+      <div style="font-size:0.7rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px">${t.label} · ${user ? user.name : 'TBD'}</div>
+      <div class="coupon-code" style="font-size:0.85rem">${t.code}</div>
+      <div style="font-size:0.72rem;opacity:0.7;margin-top:3px">${t.disc}</div>
+    </div>`;
+  }).join('');
+
+  // Table
+  const list = document.getElementById('leaderboard-list');
+  list.innerHTML = sorted.map((u,i) => {
+    const rank = i+1;
+    let rankDisplay = rank <= 3 ? ['🥇','🥈','🥉'][rank-1] : '#'+rank;
+    const rankColor = rank===1?'#f59e0b':rank===2?'#9ca3af':rank===3?'#b45309':'#4d7c6d';
+    return `<div class="lb-row ${u.isMe?'me':''}">
+      <div class="lb-rank" style="color:${rankColor}">${rankDisplay}</div>
+      <div>
+        <div style="font-size:0.85rem;font-weight:600;color:${u.isMe?'#34d399':'#e2f5ef'}">${u.name} ${u.isMe?'<span style="font-size:0.65rem;background:rgba(16,185,129,0.2);border:1px solid rgba(16,185,129,0.4);border-radius:4px;padding:1px 5px;color:#34d399">YOU</span>':''}</span></div>
+        <div style="font-size:0.7rem;color:#4d7c6d">${u.city||''}</div>
+      </div>
+      <div class="num" style="font-size:0.85rem;color:#34d399;font-weight:700">${Math.round(u.totalBiogas).toLocaleString()}</div>
+      <div class="num" style="font-size:0.85rem;color:#6ee7b7">${Math.round(u.totalCO2)}</div>
+      <div class="num" style="font-size:0.85rem;color:#6ee7b7">₹${Math.round(u.totalMoney).toLocaleString('en-IN')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── AR ──────────────────────────────────────────────────────────────────────
+function startAR() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showToast('⚠️ Camera not supported in this browser.');
+    showARFallback();
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode:'environment', width:640, height:360 } })
+    .then(stream => {
+      appState.arStream = stream;
+      const video = document.getElementById('ar-video');
+      video.srcObject = stream;
+      video.style.display = 'block';
+      document.getElementById('ar-fallback').style.display = 'none';
+      document.getElementById('ar-overlay-div').style.display = 'block';
+      showToast('📷 AR camera active. Point at your balcony!');
+    })
+    .catch(err => {
+      console.warn('Camera error:', err);
+      showARFallback();
+      showToast('📷 Camera blocked — showing AR simulation.');
+    });
+}
+
+function showARFallback() {
+  const canvas = document.getElementById('ar-canvas');
+  canvas.style.display = 'block';
+  document.getElementById('ar-fallback').style.display = 'none';
+  document.getElementById('ar-overlay-div').style.display = 'block';
+  drawFallbackScene(canvas);
+}
+
+function drawFallbackScene(canvas) {
+  canvas.width = canvas.offsetWidth || 600;
+  canvas.height = 280;
+  const ctx = canvas.getContext('2d');
+  // Simulated room
+  const grad = ctx.createLinearGradient(0,0,0,280);
+  grad.addColorStop(0,'#0a1e14'); grad.addColorStop(1,'#051a0e');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,canvas.width,280);
+  // Floor
+  ctx.fillStyle = '#0e2a1a'; ctx.fillRect(0,210,canvas.width,70);
+  // Wall lines
+  ctx.strokeStyle = 'rgba(16,185,129,0.08)'; ctx.lineWidth=1;
+  for(let y=0;y<210;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
+  for(let x=0;x<canvas.width;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,210);ctx.stroke();}
+  // Balcony railing
+  ctx.strokeStyle='rgba(16,185,129,0.3)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,200);ctx.lineTo(canvas.width,200);ctx.stroke();
+  // Label
+  ctx.fillStyle='rgba(16,185,129,0.6)';ctx.font='12px JetBrains Mono,monospace';
+  ctx.fillText('SIMULATED BALCONY VIEW',16,24);
+}
+
+function stopAR() {
+  if (appState.arStream) {
+    appState.arStream.getTracks().forEach(t => t.stop());
+    appState.arStream = null;
+  }
+  document.getElementById('ar-video').style.display = 'none';
+  document.getElementById('ar-canvas').style.display = 'none';
+  document.getElementById('ar-overlay-div').style.display = 'none';
+  document.getElementById('ar-fallback').style.display = 'flex';
+}
+
+// ─── MARKETPLACE ─────────────────────────────────────────────────────────────
+function refreshMarketplace() {
+  const available = MARKET_LISTINGS.filter(l=>l.type==='offer').reduce((a,l)=>a+l.kg,0);
+  const needed = MARKET_LISTINGS.filter(l=>l.type==='need').reduce((a,l)=>a+l.kg,0);
+  document.getElementById('mkt-available').textContent = available.toFixed(1)+' kg';
+  document.getElementById('mkt-needed').textContent = needed.toFixed(1)+' kg';
+  document.getElementById('mkt-trades').textContent = 4 + (appState.marketTrades||0);
+
+  const grid = document.getElementById('marketplace-grid');
+  grid.innerHTML = MARKET_LISTINGS.map((l,i) => `
+    <div class="market-card" data-idx="${i}">
+      <div class="flex items-start justify-between mb-2">
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:${l.color};margin-bottom:2px">${l.type==='offer'?'⬆ OFFERING':'⬇ NEEDS'}</div>
+          <div style="font-size:0.9rem;font-weight:600;color:#e2f5ef">${l.flat}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="num" style="font-size:1.1rem;font-weight:800;color:${l.color}">${l.kg} kg</div>
+          <div style="font-size:0.68rem;color:#4d7c6d">${l.time}</div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem;color:#6ee7b7;margin-bottom:12px">${l.item}</div>
+      <button class="btn-acid w-full" style="font-size:0.78rem;padding:7px" onclick="doTrade(${i})">
+        <i class="fas fa-exchange-alt mr-1"></i>${l.type==='offer'?'Collect Waste':'Offer Waste'}
+      </button>
+    </div>`).join('');
+}
+
+function doTrade(idx) {
+  const l = MARKET_LISTINGS[idx];
+  appState.marketTrades = (appState.marketTrades||0) + 1;
+  if (appState.user) {
+    appState.user.trades = (appState.user.trades||0) + 1;
+  }
+  saveState();
+  refreshMarketplace();
+  checkBadges();
+  showToast(`🤝 Trade confirmed with ${l.flat} — ${l.kg}kg ${l.type==='offer'?'collected':'offered'}!`);
+}
+
+// ─── CERTIFICATE ─────────────────────────────────────────────────────────────
+function refreshCertificate() {
+  const u = appState.user;
+  if (!u) return;
+  document.getElementById('cert-name').textContent = u.name;
+  document.getElementById('cert-biogas').textContent = u.totalBiogas.toFixed(0)+' L';
+  document.getElementById('cert-co2').textContent = u.totalCO2.toFixed(1)+' kg';
+  document.getElementById('cert-streak').textContent = u.streak;
+  document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+}
+
+function downloadCertificate() {
+  const u = appState.user;
+  if (!u) { showToast('⚠️ Complete onboarding first!'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+  const W = 297; const H = 210;
+
+  // Background
+  doc.setFillColor(5,13,11);
+  doc.rect(0,0,W,H,'F');
+
+  // Outer border
+  doc.setDrawColor(16,185,129); doc.setLineWidth(1.5);
+  doc.rect(8,8,W-16,H-16,'S');
+  doc.setDrawColor(52,211,153); doc.setLineWidth(0.4);
+  doc.rect(11,11,W-22,H-22,'S');
+
+  // Header band
+  doc.setFillColor(6,95,70);
+  doc.rect(8,8,W-16,28,'F');
+
+  // Title
+  doc.setTextColor(52,211,153);
+  doc.setFontSize(9); doc.setFont('helvetica','bold');
+  doc.text('BIOGASIFY ECO-INNOVATION PLATFORM', W/2, 18, {align:'center'});
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(22);
+  doc.text('CERTIFICATE OF ECO-ACHIEVEMENT', W/2, 30, {align:'center'});
+
+  // Emoji-less decorators (simple lines)
+  doc.setDrawColor(16,185,129); doc.setLineWidth(0.5);
+  doc.line(30,42,W-30,42);
+
+  // Body
+  doc.setTextColor(110,231,183);
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text('This is to certify that', W/2, 54, {align:'center'});
+
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(28); doc.setFont('helvetica','bold');
+  doc.text(u.name, W/2, 70, {align:'center'});
+
+  doc.setDrawColor(52,211,153); doc.setLineWidth(0.7);
+  doc.line(W/2-50, 73, W/2+50, 73);
+
+  doc.setTextColor(110,231,183);
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text('has been recognized as a verified Eco-Hero for their commitment to', W/2, 82, {align:'center'});
+  doc.text('household biogas generation and sustainable waste management.', W/2, 89, {align:'center'});
+
+  // Stats boxes
+  const stats = [
+    { label:'Biogas Produced', value: u.totalBiogas.toFixed(0)+' Litres' },
+    { label:'CO2 Emissions Prevented', value: u.totalCO2.toFixed(1)+' kg' },
+    { label:'Money Saved', value: 'Rs. '+Math.round(u.totalMoney).toLocaleString('en-IN') },
+    { label:'Active Day Streak', value: u.streak+' Days' },
+  ];
+  const boxW = 58; const boxH = 22; const startX = (W - (stats.length * boxW + (stats.length-1)*5))/2;
+  stats.forEach((s,i) => {
+    const x = startX + i*(boxW+5); const y = 98;
+    doc.setFillColor(10,46,30); doc.roundedRect(x,y,boxW,boxH,2,2,'F');
+    doc.setDrawColor(16,185,129); doc.setLineWidth(0.4); doc.roundedRect(x,y,boxW,boxH,2,2,'S');
+    doc.setTextColor(52,211,153); doc.setFontSize(12); doc.setFont('helvetica','bold');
+    doc.text(s.value, x+boxW/2, y+10, {align:'center'});
+    doc.setTextColor(78,124,109); doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text(s.label, x+boxW/2, y+17, {align:'center'});
+  });
+
+  // State
+  doc.setTextColor(78,124,109);
+  doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('Region: '+u.state+'  |  Household Size: '+u.familySize+'  |  Cooking Profile: '+u.habit, W/2, 130, {align:'center'});
+
+  // Footer
+  doc.setFillColor(6,95,70);
+  doc.rect(8, H-30, W-16, 22,'F');
+  doc.setTextColor(52,211,153);
+  doc.setFontSize(8); doc.setFont('helvetica','bold');
+  doc.text('BioGasify | MNRE & GOBAR-Dhan Aligned Platform', 20, H-22);
+  doc.text('Issued: '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}), W-20, H-22, {align:'right'});
+  doc.setTextColor(78,124,109); doc.setFontSize(7);
+  doc.text('This certificate is digitally generated. Certificate ID: BG-'+Date.now().toString(36).toUpperCase(), W/2, H-14, {align:'center'});
+
+  doc.save('BioGasify_EcoHero_'+u.name.replace(/\s/g,'_')+'.pdf');
+  showToast('📄 Certificate downloaded!');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ─── TICKER LIVE SIMULATION ───────────────────────────────────────────────────
+// Simulate other users adding data every 8-15s
+function simulateLiveUpdates() {
+  const tick = () => {
+    const delta = Math.random() * 0.3 + 0.05;
+    appState.globalStats.waste += delta;
+    appState.globalStats.co2 += delta * 0.076;
+    appState.globalStats.money += delta * 4.2;
+    updateTicker();
+    setTimeout(tick, 8000 + Math.random()*7000);
+  };
+  setTimeout(tick, 5000);
+}
+simulateLiveUpdates();
+
+</script>
+</body>
+</html>
